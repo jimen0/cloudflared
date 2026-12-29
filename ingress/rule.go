@@ -48,6 +48,10 @@ func (r Rule) MultiLineString() string {
 	}
 	out.WriteString("\tservice: ")
 	out.WriteString(r.Service.String())
+	if r.Config.Access.Required {
+		out.WriteString("\n\taccess: required, team ")
+		out.WriteString(r.Config.Access.TeamName)
+	}
 	return out.String()
 }
 

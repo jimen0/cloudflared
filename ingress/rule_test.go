@@ -251,3 +251,32 @@ func TestMarshalJSON(t *testing.T) {
 		})
 	}
 }
+
+// TestMultiLineStringAccess verifies that `cloudflared tunnel ingress rule`
+// shows whether the matched rule requires Access.
+func TestMultiLineStringAccess(t *testing.T) {
+	t.Parallel()
+
+	const rulesYAML = `
+ingress:
+ - hostname: app.example.com
+   service: https://localhost:8080
+   originRequest:
+     access:
+       required: true
+       teamName: team
+       audTag: ["aud1"]
+ - hostname: public.example.com
+   service: https://localhost:8081
+   originRequest:
+     access:
+       required: false
+ - service: http_status:404
+`
+	ing, err := ParseIngress(MustReadIngress(rulesYAML))
+	require.NoError(t, err)
+
+	require.Equal(t, "\thostname: app.example.com\n\tservice: https://localhost:8080\n\taccess: required, team team", ing.Rules[0].MultiLineString())
+	require.Equal(t, "\thostname: public.example.com\n\tservice: https://localhost:8081", ing.Rules[1].MultiLineString())
+	require.Equal(t, "\tservice: http_status:404", ing.Rules[2].MultiLineString())
+}
